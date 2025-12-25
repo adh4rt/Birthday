@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hearts + Reveal</title>
+  <style>
+    :root{
+      --bg1:#0f1020;
+      --bg2:#1b1c33;
+      --radius:16px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 50% 10%, rgba(255,105,180,.18), transparent 60%),
+        radial-gradient(900px 500px at 20% 90%, rgba(120,120,255,.18), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .stage{
+      position:relative;
+      width:100vw;
+      height:100vh;
+    }
+
+    /* Center heart button */
+    .heartBtn{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      width:90px;
+      height:90px;
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%),
+                  linear-gradient(135deg, rgba(255,105,180,.95), rgba(255,70,140,.75));
+      box-shadow: 0 14px 30px rgba(255,70,140,.22);
+      display:grid;
+      place-items:center;
+      user-select:none;
+      z-index:10;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .heartBtn:hover{ transform:translate(-50%,-52%); filter:brightness(1.05); }
+    .heartBtn:active{ transform:translate(-50%,-48%) scale(.99); }
+
+    /* Heart shape (CSS) */
+    .heartShape{
+      width:34px;
+      height:34px;
+      background: rgba(255,255,255,.95);
+      position:relative;
+      transform: rotate(-45deg);
+      border-radius: 6px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.18);
+    }
+    .heartShape::before,
+    .heartShape::after{
+      content:"";
+      position:absolute;
+      width:34px;
+      height:34px;
+      background: rgba(255,255,255,.95);
+      border-radius:50%;
+    }
+    .heartShape::before{ top:-17px; left:0; }
+    .heartShape::after{ left:17px; top:0; }
+
+    /* Ring container */
+    .ring{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      width:min(900px, 92vmin);
+      height:min(900px, 92vmin);
+      pointer-events:none;
+      z-index:3;
+    }
+
+    /* Tiles */
+    .tile{
+      position:absolute;
+      width:92px;
+      height:92px;
+      border-radius: var(--radius);
+      overflow:hidden;
+      background:#0c0d1e;
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: 0 10px 22px rgba(0,0,0,.28);
+      cursor:pointer;
+      pointer-events:auto;
+      transform-style:preserve-3d;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    @media (max-width: 520px){
+      .tile{ width:74px; height:74px; border-radius:14px; }
+      .heartBtn{ width:78px; height:78px; }
+      .heartShape, .heartShape::before, .heartShape::after{ width:30px; height:30px; }
+      .heartShape::before{ top:-15px; }
+      .heartShape::after{ left:15px; }
+    }
+    .tile:hover{ box-shadow: 0 14px 26px rgba(0,0,0,.36); }
+
+    .tileInner{
+      position:absolute;
+      inset:0;
+      transform-style:preserve-3d;
+      transition: transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .cover{
+      position:absolute;
+      inset:0;
+      backface-visibility:hidden;
+      background:
+        radial-gradient(260px 260px at 30% 30%, rgba(255,255,255,.10), transparent 60%),
+        linear-gradient(135deg, rgba(42,43,74,.95), rgba(31,32,64,.95));
+    }
+
+    .back{
+      position:absolute;
+      inset:0;
+      backface-visibility:hidden;
+      transform: rotateY(180deg);
+    }
+
+    .tile img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transform: scale(1.02);
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .spark{
+      position:absolute;
+      inset:-30%;
+      background: radial-gradient(circle, rgba(255,255,255,.35), transparent 55%);
+      opacity:0;
+      transform: scale(.8);
+      pointer-events:none;
+    }
+
+    .tile.revealed .tileInner{ transform: rotateY(180deg); }
+    .tile.revealed .spark{ animation: spark .7s ease forwards; }
+
+    @keyframes spark{
+      0%{ opacity:0; transform: scale(.8) rotate(0deg); }
+      45%{ opacity:.55; }
+      100%{ opacity:0; transform: scale(1.1) rotate(12deg); }
+    }
+
+    /* Hearts layer */
+    .heartsLayer{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:20;
+    }
+
+    /* Radial hearts: fly out in all directions */
+    .heart{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform: translate(-50%,-50%);
+      font-size: 18px;
+      opacity:0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.22));
+      animation: burst var(--dur) cubic-bezier(.15,.8,.25,1) forwards;
+    }
+
+    @keyframes burst{
+      0%{
+        opacity:0;
+        transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(.85) rotate(0deg);
+      }
+      12%{ opacity:1; }
+      100%{
+        opacity:0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--s)) rotate(var(--r));
+      }
+    }
+
+    /* Fullscreen viewer */
+    .viewer{
+      position:fixed;
+      inset:0;
+      z-index:999;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(8px);
+    }
+    .viewer.open{ display:grid; }
+
+    .viewerImg{
+      width:min(96vw, 1200px);
+      height:min(90vh, 820px);
+      object-fit:contain;
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.55);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      animation: pop .18s ease-out;
+    }
+    @keyframes pop{
+      from{ transform: scale(.98); opacity:.6; }
+      to{ transform: scale(1); opacity:1; }
+    }
+
+    .closeBtn{
+      position:fixed;
+      top:18px;
+      right:18px;
+      width:46px;
+      height:46px;
+      border:none;
+      border-radius:999px;
+      cursor:pointer;
+      color:#fff;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 12px 26px rgba(0,0,0,.35);
+      font-size:20px;
+      line-height:1;
+      display:grid;
+      place-items:center;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .closeBtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.14); }
+    .closeBtn:active{ transform: translateY(1px) scale(.99); }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="heartsLayer" id="heartsLayer"></div>
+    <div class="ring" id="ring"></div>
+
+    <button class="heartBtn" id="heartBtn" type="button" aria-label="Send hearts">
+      <span class="heartShape" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <!-- Fullscreen viewer -->
+  <div class="viewer" id="viewer" aria-hidden="true">
+    <button class="closeBtn" id="closeBtn" type="button" aria-label="Close">✕</button>
+    <img class="viewerImg" id="viewerImg" alt="" />
+  </div>
+
+  <script>
+    // Put your real image paths here
+    const imagePaths = Array.from({ length: 20 }, (_, i) => {
+      const n = String(i + 1).padStart(2, "0");
+      return `images/${n}.jpg`;
+    });
+
+    const ring = document.getElementById("ring");
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartBtn = document.getElementById("heartBtn");
+
+    const viewer = document.getElementById("viewer");
+    const viewerImg = document.getElementById("viewerImg");
+    const closeBtn = document.getElementById("closeBtn");
+
+    // ===== Ring =====
+    const N = imagePaths.length;
+
+    function buildRing(){
+      ring.innerHTML = "";
+      const rect = ring.getBoundingClientRect();
+      const minSide = Math.min(rect.width, rect.height);
+      const tileSize = (window.innerWidth <= 520) ? 74 : 92;
+      const radius = (minSide / 2) - (tileSize / 2) - 10;
+
+      for (let i = 0; i < N; i++){
+        const angle = (i / N) * Math.PI * 2 - Math.PI / 2;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "tile";
+        tile.style.left = "50%";
+        tile.style.top = "50%";
+        tile.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+        tile.setAttribute("aria-label", `Reveal image ${i + 1}`);
+
+        tile.innerHTML = `
+          <div class="tileInner">
+            <div class="cover"></div>
+            <div class="back">
+              <img src="${imagePaths[i]}" alt="" loading="lazy">
+              <div class="spark"></div>
+            </div>
+          </div>
+        `;
+
+        tile.addEventListener("click", () => {
+          if (!tile.classList.contains("revealed")) {
+            tile.classList.add("revealed");
+          }
+          openViewer(imagePaths[i]);
+        });
+
+        ring.appendChild(tile);
+      }
+    }
+
+    // ===== Fullscreen viewer =====
+    function openViewer(src){
+      viewerImg.src = src;
+      viewer.classList.add("open");
+      viewer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeViewer(){
+      viewer.classList.remove("open");
+      viewer.setAttribute("aria-hidden", "true");
+      viewerImg.src = "";
+      document.body.style.overflow = "hidden"; // keep hidden because page itself is fixed; safe to leave
+    }
+
+    closeBtn.addEventListener("click", closeViewer);
+
+    // Click outside image closes too (optional)
+    viewer.addEventListener("click", (e) => {
+      if (e.target === viewer) closeViewer();
+    });
+
+    // ESC closes
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && viewer.classList.contains("open")) {
+        closeViewer();
+      }
+    });
+
+    // ===== Hearts (radial burst around the button) =====
+    const heartChars = ["💗","💖","💘","💕","💞","💓","❤️"];
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+    function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function spawnHearts(count = 28){
+      // Start from the *actual* button center
+      const b = heartBtn.getBoundingClientRect();
+      const cx = b.left + b.width / 2;
+      const cy = b.top + b.height / 2;
+
+      for (let i = 0; i < count; i++){
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = pick(heartChars);
+
+        // random direction + distance
+        const angle = rand(0, Math.PI * 2);
+        const dist = rand(130, 360);
+
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+
+        // tiny random start offset (feels like "around" the button)
+        const sx = rand(-16, 16);
+        const sy = rand(-16, 16);
+
+        const s = rand(0.85, 1.65).toFixed(2);
+        const r = rand(-55, 55).toFixed(0) + "deg";
+        const dur = rand(850, 1400).toFixed(0) + "ms";
+        const delay = rand(0, 110).toFixed(0) + "ms";
+
+        // place at button center in viewport coords
+        heart.style.left = cx + "px";
+        heart.style.top = cy + "px";
+
+        heart.style.setProperty("--sx", sx.toFixed(0) + "px");
+        heart.style.setProperty("--sy", sy.toFixed(0) + "px");
+        heart.style.setProperty("--tx", tx.toFixed(0) + "px");
+        heart.style.setProperty("--ty", ty.toFixed(0) + "px");
+        heart.style.setProperty("--s", s);
+        heart.style.setProperty("--r", r);
+        heart.style.setProperty("--dur", dur);
+        heart.style.animationDelay = delay;
+
+        heartsLayer.appendChild(heart);
+
+        const totalMs = parseInt(dur, 10) + parseInt(delay, 10) + 250;
+        setTimeout(() => heart.remove(), totalMs);
+      }
+    }
+
+    heartBtn.addEventListener("click", () => spawnHearts(34));
+
+    // Build now + rebuild on resize so ring stays aligned
+    buildRing();
+    window.addEventListener("resize", () => {
+      clearTimeout(window.__ringT);
+      window.__ringT = setTimeout(buildRing, 80);
+    });
+  </script>
+</body>
+</html>
