@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Noi</title>
   <style>
-    :root{
-      --bg1:#0f1020;
-      --bg2:#1b1c33;
-      --radius:16px;
-    }
+    :root{ --bg1:#0f1020; --bg2:#1b1c33; --radius:16px; }
 
     *{ box-sizing:border-box; }
     html,body{ height:100%; }
@@ -21,34 +17,23 @@
         linear-gradient(160deg, var(--bg1), var(--bg2));
       overflow:hidden;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      touch-action: manipulation; /* nicer taps */
+      touch-action: manipulation;
     }
 
-    .stage{
-      position:relative;
-      width:100vw;
-      height:100vh;
-      height:100dvh; /* mobile-safe viewport */
-    }
+    .stage{ position:relative; width:100vw; height:100vh; height:100dvh; }
 
     /* Center heart button */
     .heartBtn{
-      position:absolute;
-      left:50%;
-      top:50%;
+      position:absolute; left:50%; top:50%;
       transform:translate(-50%,-50%);
-      width:90px;
-      height:90px;
-      border:none;
-      cursor:pointer;
-      border-radius:999px;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%),
-                  linear-gradient(135deg, rgba(255,105,180,.95), rgba(255,70,140,.75));
+      width:90px; height:90px;
+      border:none; cursor:pointer; border-radius:999px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%),
+        linear-gradient(135deg, rgba(255,105,180,.95), rgba(255,70,140,.75));
       box-shadow: 0 14px 30px rgba(255,70,140,.22);
-      display:grid;
-      place-items:center;
-      user-select:none;
-      -webkit-tap-highlight-color: transparent;
+      display:grid; place-items:center;
+      user-select:none; -webkit-tap-highlight-color: transparent;
       z-index:10;
       transition: transform .12s ease, filter .12s ease;
     }
@@ -57,33 +42,30 @@
     }
     .heartBtn:active{ transform:translate(-50%,-48%) scale(.99); }
 
-    /* Heart shape (CSS) */
+    /* Heart shape */
     .heartShape{
-      width:34px;
-      height:34px;
+      width: var(--heartBase, 34px);
+      height: var(--heartBase, 34px);
       background: rgba(255,255,255,.95);
       position:relative;
       transform: rotate(-45deg);
       border-radius: 6px;
       box-shadow: 0 10px 18px rgba(0,0,0,.18);
     }
-    .heartShape::before,
-    .heartShape::after{
+    .heartShape::before,.heartShape::after{
       content:"";
       position:absolute;
-      width:34px;
-      height:34px;
+      width: var(--heartBase, 34px);
+      height: var(--heartBase, 34px);
       background: rgba(255,255,255,.95);
       border-radius:50%;
     }
-    .heartShape::before{ top:-17px; left:0; }
-    .heartShape::after{ left:17px; top:0; }
+    .heartShape::before{ top: calc(var(--heartBase, 34px) * -0.5); left:0; }
+    .heartShape::after{ left: calc(var(--heartBase, 34px) * 0.5); top:0; }
 
-    /* Ring container */
+    /* Ring */
     .ring{
-      position:absolute;
-      left:50%;
-      top:50%;
+      position:absolute; left:50%; top:50%;
       transform:translate(-50%,-50%);
       width:min(900px, 92vmin);
       height:min(900px, 92vmin);
@@ -94,8 +76,6 @@
     /* Tiles */
     .tile{
       position:absolute;
-      width:92px;
-      height:92px;
       border-radius: var(--radius);
       overflow:hidden;
       background:#0c0d1e;
@@ -113,15 +93,13 @@
     }
 
     .tileInner{
-      position:absolute;
-      inset:0;
+      position:absolute; inset:0;
       transform-style:preserve-3d;
       transition: transform .65s cubic-bezier(.2,.8,.2,1);
     }
 
     .cover{
-      position:absolute;
-      inset:0;
+      position:absolute; inset:0;
       backface-visibility:hidden;
       background:
         radial-gradient(260px 260px at 30% 30%, rgba(255,255,255,.10), transparent 60%),
@@ -129,15 +107,13 @@
     }
 
     .back{
-      position:absolute;
-      inset:0;
+      position:absolute; inset:0;
       backface-visibility:hidden;
       transform: rotateY(180deg);
     }
 
     .tile img{
-      width:100%;
-      height:100%;
+      width:100%; height:100%;
       object-fit:cover;
       display:block;
       transform: scale(1.02);
@@ -145,11 +121,9 @@
     }
 
     .spark{
-      position:absolute;
-      inset:-30%;
+      position:absolute; inset:-30%;
       background: radial-gradient(circle, rgba(255,255,255,.35), transparent 55%);
-      opacity:0;
-      transform: scale(.8);
+      opacity:0; transform: scale(.8);
       pointer-events:none;
     }
 
@@ -164,20 +138,14 @@
 
     /* Hearts layer */
     .heartsLayer{
-      position:absolute;
-      inset:0;
-      pointer-events:none;
-      overflow:hidden;
+      position:absolute; inset:0;
+      pointer-events:none; overflow:hidden;
       z-index:20;
     }
 
-    /* Radial hearts */
     .heart{
       position:absolute;
-      left:50%;
-      top:50%;
       transform: translate(-50%,-50%);
-      font-size: 18px;
       opacity:0;
       will-change: transform, opacity;
       filter: drop-shadow(0 6px 10px rgba(0,0,0,.22));
@@ -198,8 +166,7 @@
 
     /* Fullscreen viewer */
     .viewer{
-      position:fixed;
-      inset:0;
+      position:fixed; inset:0;
       z-index:999;
       display:none;
       place-items:center;
@@ -221,52 +188,30 @@
       background: rgba(255,255,255,.03);
       animation: pop .18s ease-out;
     }
-
-    /* On phones, let it truly fill the screen */
     @media (max-width: 560px){
       .viewerImg{
-        width: 100vw;
-        height: 100dvh;
-        max-width: 100vw;
-        max-height: 100dvh;
-        border-radius: 0;
-        border: none;
-        box-shadow: none;
-        background: transparent;
+        width:100vw; height:100dvh;
+        max-width:100vw; max-height:100dvh;
+        border-radius:0; border:none; box-shadow:none; background:transparent;
       }
     }
-
-    @keyframes pop{
-      from{ transform: scale(.98); opacity:.6; }
-      to{ transform: scale(1); opacity:1; }
-    }
+    @keyframes pop{ from{ transform: scale(.98); opacity:.6; } to{ transform: scale(1); opacity:1; } }
 
     .closeBtn{
       position:fixed;
       top: max(14px, env(safe-area-inset-top));
       right: max(14px, env(safe-area-inset-right));
-      width:46px;
-      height:46px;
-      border:none;
-      border-radius:999px;
-      cursor:pointer;
-      color:#fff;
+      width:46px; height:46px;
+      border:none; border-radius:999px;
+      cursor:pointer; color:#fff;
       background: rgba(255,255,255,.10);
       border:1px solid rgba(255,255,255,.14);
       box-shadow: 0 12px 26px rgba(0,0,0,.35);
       font-size:20px;
-      line-height:1;
-      display:grid;
-      place-items:center;
-      transition: transform .12s ease, background .12s ease;
+      display:grid; place-items:center;
       -webkit-tap-highlight-color: transparent;
     }
-    @media (hover:hover){
-      .closeBtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.14); }
-    }
-    .closeBtn:active{ transform: translateY(1px) scale(.99); }
 
-    /* Reduced motion support */
     @media (prefers-reduced-motion: reduce){
       .tileInner, .heart{ animation: none !important; transition: none !important; }
       .tile.revealed .tileInner{ transform: rotateY(180deg); }
@@ -274,7 +219,7 @@
   </style>
 </head>
 <body>
-  <div class="stage" id="stage">
+  <div class="stage">
     <div class="heartsLayer" id="heartsLayer"></div>
     <div class="ring" id="ring"></div>
 
@@ -289,82 +234,71 @@
   </div>
 
   <script>
-    // Put your real image paths here
     const imagePaths = Array.from({ length: 20 }, (_, i) => {
       const n = String(i + 1).padStart(2, "0");
       return `images/${n}.jpg`;
     });
 
+    const N = imagePaths.length;
     const ring = document.getElementById("ring");
     const heartsLayer = document.getElementById("heartsLayer");
     const heartBtn = document.getElementById("heartBtn");
-
     const viewer = document.getElementById("viewer");
     const viewerImg = document.getElementById("viewerImg");
     const closeBtn = document.getElementById("closeBtn");
 
-    const N = imagePaths.length;
+    const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+    const rand = (min,max)=>Math.random()*(max-min)+min;
+    const pick = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+    const heartChars = ["💗","💖","💘","💕","💞","💓","❤️"];
 
-    // Responsive sizing + ring geometry (works well on phone)
-    function computeSizes(){
+    function computeLayout(){
       const minV = Math.min(window.innerWidth, window.innerHeight);
 
-      // tile size scales with viewport, clamped for sanity
-      const tileSize = clamp(Math.round(minV * 0.14), 60, 96);
-
-      // ring size scales with viewport, leaves margins so nothing gets cut off
+      // ring size
       const ringSize = clamp(Math.round(minV * 0.92), 280, 900);
 
-      // button scales too
-      const btnSize  = clamp(Math.round(minV * 0.16), 68, 92);
+      // desired tile size
+      let tileSize = clamp(Math.round(minV * 0.14), 58, 96);
 
-      return { minV, tileSize, ringSize, btnSize };
+      // NO-OVERLAP constraint:
+      // chord length between neighbors = 2R sin(pi/N) must be >= tileSize + gap
+      const gap = (minV < 500) ? 8 : 10; // spacing between tiles
+      const maxR = (ringSize / 2) - (tileSize / 2) - 8;
+
+      const sin = Math.sin(Math.PI / N);
+      // minimum radius needed for given tileSize
+      const minRForTile = (tileSize + gap) / (2 * sin);
+
+      // If it doesn't fit, shrink tileSize until it does (or it hits minimum)
+      if (minRForTile > maxR){
+        // choose tileSize that fits exactly: tileSize <= 2*maxR*sin - gap
+        tileSize = Math.floor(2 * maxR * sin - gap);
+        tileSize = clamp(tileSize, 44, 96); // final clamp (44 is minimum to keep usable)
+      }
+
+      // recompute radius with final tileSize
+      const radius = (ringSize / 2) - (tileSize / 2) - 8;
+
+      // button size scales too
+      const btnSize = clamp(Math.round(minV * 0.16), 66, 92);
+      const heartBase = clamp(Math.round(btnSize * 0.38), 24, 36);
+
+      return { ringSize, tileSize, radius, btnSize, heartBase, minV };
     }
 
-    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
-
     function applyResponsiveSizes(){
-      const { tileSize, ringSize, btnSize } = computeSizes();
-
+      const { ringSize, btnSize, heartBase } = computeLayout();
       ring.style.width = ringSize + "px";
       ring.style.height = ringSize + "px";
-
       heartBtn.style.width = btnSize + "px";
       heartBtn.style.height = btnSize + "px";
-
-      // scale the CSS heart shape relative to button
-      const heartBase = clamp(Math.round(btnSize * 0.38), 26, 36);
       document.documentElement.style.setProperty("--heartBase", heartBase + "px");
     }
 
-    // Use --heartBase to scale heartShape from JS
-    (function injectHeartScaling(){
-      const style = document.createElement("style");
-      style.textContent = `
-        .heartShape{
-          width: var(--heartBase, 34px);
-          height: var(--heartBase, 34px);
-        }
-        .heartShape::before,
-        .heartShape::after{
-          width: var(--heartBase, 34px);
-          height: var(--heartBase, 34px);
-        }
-        .heartShape::before{ top: calc(var(--heartBase, 34px) * -0.5); left: 0; }
-        .heartShape::after{ left: calc(var(--heartBase, 34px) * 0.5); top: 0; }
-      `;
-      document.head.appendChild(style);
-    })();
-
     function buildRing(){
       ring.innerHTML = "";
-
-      const rect = ring.getBoundingClientRect();
-      const minSide = Math.min(rect.width, rect.height);
-      const { tileSize } = computeSizes();
-
-      // radius that guarantees tiles stay inside ring
-      const radius = (minSide / 2) - (tileSize / 2) - 8;
+      const { tileSize, radius } = computeLayout();
 
       for (let i = 0; i < N; i++){
         const angle = (i / N) * Math.PI * 2 - Math.PI / 2;
@@ -376,7 +310,6 @@
         tile.className = "tile";
         tile.style.width = tileSize + "px";
         tile.style.height = tileSize + "px";
-
         tile.style.left = "50%";
         tile.style.top = "50%";
         tile.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
@@ -401,109 +334,79 @@
       }
     }
 
-    // ===== Fullscreen viewer =====
     function openViewer(src){
       viewerImg.src = src;
       viewer.classList.add("open");
       viewer.setAttribute("aria-hidden", "false");
     }
-
     function closeViewer(){
       viewer.classList.remove("open");
       viewer.setAttribute("aria-hidden", "true");
       viewerImg.src = "";
     }
-
     closeBtn.addEventListener("click", closeViewer);
-
-    // Tap outside image closes (mobile-friendly)
-    viewer.addEventListener("click", (e) => {
-      if (e.target === viewer) closeViewer();
-    });
-
-    // ESC closes
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) closeViewer(); });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && viewer.classList.contains("open")) closeViewer();
     });
 
-    // ===== Hearts (radial burst around the button) =====
-    const heartChars = ["💗","💖","💘","💕","💞","💓","❤️"];
-    function rand(min, max){ return Math.random() * (max - min) + min; }
-    function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
-
-    function spawnHearts(count = 28){
+    function spawnHearts(){
       const b = heartBtn.getBoundingClientRect();
       const cx = b.left + b.width / 2;
       const cy = b.top + b.height / 2;
 
-      const minV = Math.min(window.innerWidth, window.innerHeight);
+      const { minV } = computeLayout();
+      const count = clamp(Math.round(minV / 18), 18, 42);
       const minDist = Math.max(90, minV * 0.18);
       const maxDist = Math.max(180, minV * 0.42);
+      const font = clamp(Math.round(minV * 0.03), 14, 22);
 
       for (let i = 0; i < count; i++){
         const heart = document.createElement("div");
         heart.className = "heart";
         heart.textContent = pick(heartChars);
+        heart.style.left = cx + "px";
+        heart.style.top  = cy + "px";
+        heart.style.fontSize = font + "px";
 
         const angle = rand(0, Math.PI * 2);
         const dist  = rand(minDist, maxDist);
-
         const tx = Math.cos(angle) * dist;
         const ty = Math.sin(angle) * dist;
 
-        const sx = rand(-14, 14);
-        const sy = rand(-14, 14);
-
-        const s = rand(0.85, 1.65).toFixed(2);
-        const r = rand(-55, 55).toFixed(0) + "deg";
-        const dur = rand(780, 1300).toFixed(0) + "ms";
-        const delay = rand(0, 100).toFixed(0) + "ms";
-
-        heart.style.left = cx + "px";
-        heart.style.top  = cy + "px";
-
-        heart.style.setProperty("--sx", sx.toFixed(0) + "px");
-        heart.style.setProperty("--sy", sy.toFixed(0) + "px");
+        heart.style.setProperty("--sx", rand(-14, 14).toFixed(0) + "px");
+        heart.style.setProperty("--sy", rand(-14, 14).toFixed(0) + "px");
         heart.style.setProperty("--tx", tx.toFixed(0) + "px");
         heart.style.setProperty("--ty", ty.toFixed(0) + "px");
-        heart.style.setProperty("--s", s);
-        heart.style.setProperty("--r", r);
+        heart.style.setProperty("--s", rand(0.85, 1.65).toFixed(2));
+        heart.style.setProperty("--r", rand(-55, 55).toFixed(0) + "deg");
+
+        const dur = rand(780, 1300).toFixed(0) + "ms";
+        const delay = rand(0, 100).toFixed(0) + "ms";
         heart.style.setProperty("--dur", dur);
         heart.style.animationDelay = delay;
 
-        // slightly scale heart size on phones
-        const font = clamp(Math.round(minV * 0.03), 14, 22);
-        heart.style.fontSize = font + "px";
-
         heartsLayer.appendChild(heart);
-
         const totalMs = parseInt(dur, 10) + parseInt(delay, 10) + 250;
         setTimeout(() => heart.remove(), totalMs);
       }
     }
 
-    heartBtn.addEventListener("click", () => {
-      const minV = Math.min(window.innerWidth, window.innerHeight);
-      const count = clamp(Math.round(minV / 18), 18, 42);
-      spawnHearts(count);
-    });
+    heartBtn.addEventListener("click", spawnHearts);
 
-    // Initial + responsive rebuild
     function rebuild(){
       applyResponsiveSizes();
       buildRing();
     }
 
     rebuild();
-
-    // Rebuild on resize and orientation change (mobile)
     window.addEventListener("resize", () => {
-      clearTimeout(window.__ringT);
-      window.__ringT = setTimeout(rebuild, 90);
+      clearTimeout(window.__t);
+      window.__t = setTimeout(rebuild, 90);
     });
     window.addEventListener("orientationchange", () => {
-      clearTimeout(window.__ringT2);
-      window.__ringT2 = setTimeout(rebuild, 140);
+      clearTimeout(window.__t2);
+      window.__t2 = setTimeout(rebuild, 140);
     });
   </script>
 </body>
